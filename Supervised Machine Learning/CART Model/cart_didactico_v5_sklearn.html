@@ -6,7 +6,7 @@
 <title>Arboles de Decision CART — Guia Didactica</title>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,600;1,400&family=Inconsolata:wght@400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#111111;--mid:#4e4e4e;--soft:#909090;--light:#e6e6e6;--rule:1px solid #e0e0e0;--accent:#1e3d1e;--accent2:#2e7d32;--accent3:#66bb6a;--accent4:#e8f5e9;--brown:#5d4037;--brown2:#efebe9;--blue:#1a3a6b;--blue2:#daeaf7;--danger:#b01c2e;--success:#1a5c35;--warn:#7c4a00;--warn2:#fdefd8;--gold:#c47c00;--gold2:#fff8e1;}
+:root{--bg:#ffffff;--ink:#111111;--mid:#4e4e4e;--soft:#909090;--light:#e6e6e6;--rule:1px solid #e0e0e0;--accent:#1e3d1e;--accent2:#2e7d32;--accent3:#66bb6a;--accent4:#e8f5e9;--brown:#5d4037;--brown2:#efebe9;--blue:#1a3a6b;--blue2:#daeaf7;--danger:#b01c2e;--success:#1a5c35;--warn:#7c4a00;--warn2:#fdefd8;--gold:#c47c00;--gold2:#fff8e1;--pale:#f5f5f5;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--bg);color:var(--ink);font-family:'Jost',sans-serif;font-size:15px;line-height:1.65;}
 .cart-nav{position:sticky;top:0;background:#fff;border-bottom:var(--rule);display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:50px;z-index:100;}
@@ -205,18 +205,19 @@ ul.styled li::before{content:'—';position:absolute;left:0;color:#ccc;}
 <section class="slide" id="slide-3">
   <div class="slide-label">02 — Arbol Interactivo</div>
   <h2>El arbol en <em>accion</em></h2>
-  <p class="lead">Haz clic en cada nodo del arbol para seguir el camino de prediccion. El arbol responde: este pasajero pagara con tarjeta de credito?</p>
+  <p class="lead">El arbol responde: este pasajero pagara con tarjeta de credito? Se lee de arriba hacia abajo: cada caja blanca es una pregunta (SI a la izquierda, NO a la derecha) y cada caja de color es una prediccion final. Haz clic en cualquier nodo y el arbol resalta el camino desde la raiz hasta el.</p>
   <hr class="rule">
   <div class="grid-2">
     <div>
       <div class="canvas-wrap" style="width:100%">
-        <svg id="treeSVG" viewBox="0 0 430 300" style="width:100%;display:block"></svg>
+        <svg id="treeSVG" viewBox="-6 0 470 292" style="width:100%;display:block"></svg>
       </div>
-      <div style="margin-top:10px;display:flex;gap:18px;font-size:0.8rem;color:var(--mid)">
-        <span><span style="display:inline-block;width:12px;height:12px;background:#a5d6a7;margin-right:5px;vertical-align:middle"></span>Nodo activo</span>
+      <div style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap;font-size:0.8rem;color:var(--mid)">
+        <span><span style="display:inline-block;width:12px;height:12px;background:#a5d6a7;margin-right:5px;vertical-align:middle"></span>Camino recorrido</span>
         <span><span style="display:inline-block;width:12px;height:12px;background:var(--blue2);margin-right:5px;vertical-align:middle"></span>Tarjeta</span>
         <span><span style="display:inline-block;width:12px;height:12px;background:var(--brown2);margin-right:5px;vertical-align:middle"></span>Efectivo</span>
       </div>
+      <p style="font-size:0.78rem;color:var(--soft);margin-top:8px"><strong>p</strong> = proporcion de viajes de entrenamiento que llegaron a esa hoja y pagaron con el metodo indicado. Ej.: "Tarjeta p=80%" &rarr; 8 de cada 10 viajes de esa hoja pagaron con tarjeta.</p>
     </div>
     <div>
       <h3>Camino de prediccion</h3>
@@ -228,18 +229,22 @@ ul.styled li::before{content:'—';position:absolute;left:0;color:#ccc;}
         <div style="font-family:'Zilla Slab',serif;font-size:1.5rem;color:var(--accent)" id="treePredText">—</div>
         <div style="font-size:0.8rem;color:var(--mid);margin-top:4px" id="treePredDetail">—</div>
       </div>
-      <h3 style="margin-top:16px">Reglas del arbol (toDebugString)</h3>
+      <h3 style="margin-top:16px">El mismo arbol escrito como reglas</h3>
       <div class="explain-example" style="font-size:0.79rem;line-height:2">
         SI fare_amount &gt; 12.0:<br>
         &nbsp;&nbsp;SI trip_distance &gt; 3.5:<br>
         &nbsp;&nbsp;&nbsp;&nbsp;SI 7 &lt;= hour &lt; 22:<br>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; <strong>Tarjeta</strong> (p=0.80)<br>
-        &nbsp;&nbsp;&nbsp;&nbsp;SI NO:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;SI NO (viaje nocturno):<br>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; <strong>Efectivo</strong> (p=0.55)<br>
-        &nbsp;&nbsp;SI NO (dist &lt;= 3.5):<br>
+        &nbsp;&nbsp;SI NO (distancia &lt;= 3.5):<br>
         &nbsp;&nbsp;&nbsp;&nbsp;&rarr; <strong>Efectivo</strong> (p=0.62)<br>
-        SI NO (fare &lt;= 12.0):<br>
+        SI NO (fare_amount &lt;= 12.0):<br>
         &nbsp;&nbsp;&rarr; <strong>Efectivo</strong> (p=0.70)
+      </div>
+      <p style="font-size:0.78rem;color:var(--soft);margin-top:6px">En scikit-learn estas reglas se imprimen con <code>export_text(dt)</code> (ver diapositiva 6).</p>
+      <div class="callout" style="margin-top:8px">
+        <p><strong>En una frase:</strong> solo los viajes <em>caros, largos y diurnos</em> se predicen como pago con tarjeta; todos los demas caminos terminan en efectivo.</p>
       </div>
     </div>
   </div>
@@ -307,131 +312,214 @@ ul.styled li::before{content:'—';position:absolute;left:0;color:#ccc;}
         p<sub>rojo</sub> = 0.5 &rarr; Gini = 1 &minus; (0.5&sup2; + 0.5&sup2;) = <strong>0.50</strong> &nbsp; (caos)
       </div>
 
+      <h3 style="margin-top:14px">Formula general — K clases</h3>
+      <p style="font-size:0.84rem;margin-bottom:6px">Para un nodo con K clases, donde p<sub>k</sub> es la proporcion de observaciones de la clase k:</p>
+      <div class="explain-example" style="margin:6px 0;font-size:0.82rem;line-height:1.9">
+        Gini = 1 &minus; &sum;<sub>k=1..K</sub> p<sub>k</sub>&sup2; &nbsp;&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp; &sum;<sub>k=1..K</sub> p<sub>k</sub>(1 &minus; p<sub>k</sub>)
+      </div>
+      <p style="font-size:0.82rem;margin-bottom:6px">La segunda forma muestra su significado: es la <strong>probabilidad de equivocarte</strong> si tomas una observacion al azar y le asignas una clase tambien al azar segun las proporciones del nodo (p<sub>k</sub> = sacar la clase k; 1 &minus; p<sub>k</sub> = etiquetarla mal).</p>
+      <h3 style="margin-top:12px">De donde salen el minimo y el maximo</h3>
+      <div class="explain-example" style="margin:6px 0;font-size:0.78rem;line-height:1.8">
+        <strong>Minimo = 0 (nodo puro)</strong><br>
+        Una clase tiene p = 1 y las demas p = 0:<br>
+        Gini = 1 &minus; (1&sup2; + 0&sup2; + &hellip; + 0&sup2;) = 1 &minus; 1 = <strong>0</strong> &nbsp;<span style="color:var(--soft)">(sin importar cuantas clases haya)</span><br><br>
+        <strong>Maximo = 1 &minus; 1/K (todas las clases por igual)</strong><br>
+        Cada clase tiene p = 1/K &rarr; cada termino vale (1/K)&sup2; = 1/K&sup2;<br>
+        Hay K terminos &rarr; suma = K &times; 1/K&sup2; = 1/K<br>
+        Gini = <strong>1 &minus; 1/K</strong>
+      </div>
+      <table style="margin-top:6px">
+        <thead><tr><th>K</th><th>p de cada clase</th><th>Cuenta</th><th>Maximo</th></tr></thead>
+        <tbody>
+          <tr><td>2</td><td>1/2 = 0.50</td><td>1 &minus; (0.5&sup2; + 0.5&sup2;) = 1 &minus; 0.50</td><td><strong>0.50</strong></td></tr>
+          <tr><td>3</td><td>1/3 &asymp; 0.333</td><td>1 &minus; 3 &times; (1/3)&sup2; = 1 &minus; 1/3</td><td><strong>0.67</strong></td></tr>
+          <tr><td>4</td><td>1/4 = 0.25</td><td>1 &minus; 4 &times; (0.25)&sup2; = 1 &minus; 0.25</td><td><strong>0.75</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="grid-2" style="gap:12px;margin:8px 0">
+        <div class="card" style="padding:12px">
+          <h3 style="font-size:0.84rem">Por que el reparto igual da el maximo</h3>
+          <p style="font-size:0.78rem;margin:0">Los cuadrados premian la concentracion: 0.9&sup2; = 0.81, pero 0.5&sup2; + 0.5&sup2; = 0.50. Cuanto mas repartidas las proporciones, menor la suma de cuadrados y <strong>mayor el Gini</strong>. El reparto mas parejo posible es el igualitario.</p>
+        </div>
+        <div class="card" style="padding:12px">
+          <h3 style="font-size:0.84rem">Por que el maximo crece con K</h3>
+          <p style="font-size:0.78rem;margin:0">Con mas clases hay mas formas de equivocarse: con 2 clases 50/50 fallas la mitad de las veces; con 4 clases iguales, 3 de cada 4 (0.75). El maximo se acerca a 1 sin alcanzarlo.</p>
+        </div>
+      </div>
+      <p style="font-size:0.78rem;color:var(--soft)">Por eso, en un problema binario como tarjeta vs efectivo, el Gini va de 0 a 0.5.</p>
+      <div class="explain-example" style="margin:6px 0;font-size:0.78rem;line-height:1.75">
+        <strong>Ejemplo con 3 clases</strong> (tarjeta 50%, efectivo 30%, otro 20%):<br>
+        Gini = 1 &minus; (0.5&sup2; + 0.3&sup2; + 0.2&sup2;) = 1 &minus; (0.25 + 0.09 + 0.04) = <strong>0.62</strong><br><br>
+        <strong>Para evaluar una division</strong> en dos hijos, se pondera por tamano:<br>
+        Gini<sub>split</sub> = (n<sub>SI</sub>/n) &middot; Gini<sub>SI</sub> + (n<sub>NO</sub>/n) &middot; Gini<sub>NO</sub><br>
+        Ganancia = Gini<sub>padre</sub> &minus; Gini<sub>split</sub>
+      </div>
+      <div class="callout gold" style="margin-top:8px">
+        <p><strong>No confundir:</strong> el <em>indice de impureza de Gini</em> de los arboles no es el <em>coeficiente de Gini</em> de desigualdad (curva de Lorenz). Ambos llevan el nombre del estadistico Corrado Gini, pero miden cosas distintas.</p>
+      </div>
+
       <div class="callout" style="margin-top:8px">
         <p><strong>CART busca splits que conviertan cajas mezcladas en cajas puras.</strong> Cada pregunta (fare_amount &gt; 12?) intenta separar las bolas rojas de las azules lo mas posible.</p>
       </div>
 
       <!-- GANANCIA -->
-      <h3 style="margin-top:14px">Ganancia de informacion</h3>
-      <p style="font-size:0.84rem;margin-bottom:6px">Split raiz del arbol real (diapositiva anterior): <code>fare_amount &gt; 12.0</code></p>
+      <h3 style="margin-top:14px">Ganancia de informacion — cuanto ordena una pregunta</h3>
+      <p style="font-size:0.84rem;margin-bottom:8px">La ganancia compara la mezcla <strong>antes</strong> de una pregunta con la mezcla que queda <strong>despues</strong>. Ejemplo con 100 viajes (numeros ilustrativos):</p>
 
-      <!-- Nota epistemica -->
-      <div style="font-size:0.72rem;padding:5px 10px;margin-bottom:8px;background:#fffbea;border-left:3px solid var(--warn);border-radius:0 4px 4px 0;color:var(--mid)">
-        Los Gini de las ramas se calculan con las <strong>probabilidades reales del arbol</strong> (diap. anterior). Los pesos w<sub>SI</sub> y w<sub>NO</sub> requieren correr <code>df.filter(...).count()</code> — se muestran como simbolos hasta tenerlos.
+      <div class="explain-example" style="margin:8px 0;font-size:0.78rem;line-height:1.75">
+        <strong>Paso 1 — Antes (nodo padre)</strong><br>
+        100 viajes: 50 tarjeta / 50 efectivo<br>
+        Gini<sub>padre</sub> = 1 &minus; (0.5&sup2; + 0.5&sup2;) = <strong>0.50</strong><br><br>
+        <strong>Paso 2 — Hacemos la pregunta: fare_amount &gt; 12?</strong><br>
+        <span style="color:var(--accent2)">SI</span>: 40 viajes (32 tarjeta / 8 efectivo) &rarr; Gini = 1 &minus; (0.8&sup2; + 0.2&sup2;) = <strong>0.32</strong><br>
+        <span style="color:var(--brown)">NO</span>: 60 viajes (18 tarjeta / 42 efectivo) &rarr; Gini = 1 &minus; (0.3&sup2; + 0.7&sup2;) = <strong>0.42</strong><br><br>
+        <strong>Paso 3 — Despues (promedio ponderado por tamano)</strong><br>
+        Gini<sub>hijos</sub> = <span style="color:var(--accent2)">0.40</span> &times; 0.32 + <span style="color:var(--brown)">0.60</span> &times; 0.42 = 0.128 + 0.252 = <strong>0.38</strong><br>
+        <span style="color:var(--soft)">(0.40 y 0.60 = fraccion de viajes que va a cada rama)</span><br><br>
+        <strong>Paso 4 — Ganancia</strong><br>
+        Ganancia = 0.50 &minus; 0.38 = <strong style="color:var(--accent2)">0.12</strong>
       </div>
 
-      <!-- Tabla: solo valores verificados del arbol real -->
-      <div style="font-size:0.74rem;margin:0 0 10px;border:var(--rule);border-radius:4px;overflow:hidden">
-        <div style="background:var(--pale);padding:5px 10px;font-family:'Inconsolata',monospace;font-size:0.65rem;color:var(--soft);letter-spacing:0.08em">VALORES LEIDOS DEL ARBOL REAL (toDebugString)</div>
-        <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:0;font-size:0.72rem">
-          <!-- header -->
-          <div style="padding:5px 10px;font-weight:600;color:var(--soft);border-bottom:var(--rule)">Nodo</div>
-          <div style="padding:5px 10px;font-weight:600;color:var(--soft);border-bottom:var(--rule)">p(Tarjeta) del arbol</div>
-          <div style="padding:5px 10px;font-weight:600;color:var(--soft);border-bottom:var(--rule);text-align:center">Calculo Gini</div>
-          <div style="padding:5px 10px;font-weight:600;color:var(--soft);border-bottom:var(--rule);text-align:right">Gini</div>
-
-          <!-- Padre -->
-          <div style="padding:5px 10px;border-bottom:var(--rule);font-family:'Inconsolata',monospace;color:var(--soft)">Padre</div>
-          <div style="padding:5px 10px;border-bottom:var(--rule);color:var(--soft);font-style:italic">no reportado por toDebugString</div>
-          <div style="padding:5px 10px;border-bottom:var(--rule);text-align:center;color:var(--soft)">—</div>
-          <div style="padding:5px 10px;border-bottom:var(--rule);text-align:right;font-weight:700;color:var(--soft)">G<sub>p</sub></div>
-
-          <!-- Rama SI -->
-          <div style="padding:5px 10px;border-bottom:var(--rule);font-family:'Inconsolata',monospace;color:var(--accent2)">Rama SI<br><span style="font-size:0.65rem;color:var(--soft)">fare &gt; 12</span></div>
-          <div style="padding:5px 10px;border-bottom:var(--rule)">
-            Hojas: p=0.80, p=0.55, p=0.62, p=0.68<br>
-            <span style="color:var(--soft);font-style:italic;font-size:0.68rem">promedio ponderado de sus sub-ramas</span>
-          </div>
-          <div style="padding:5px 10px;border-bottom:var(--rule);text-align:center;font-family:'Inconsolata',monospace;font-size:0.68rem">1&minus;(p&sup2;+(1&minus;p)&sup2;)</div>
-          <div style="padding:5px 10px;border-bottom:var(--rule);text-align:right;font-weight:700;color:var(--accent2)">G<sub>SI</sub></div>
-
-          <!-- Rama NO -->
-          <div style="padding:5px 10px;font-family:'Inconsolata',monospace;color:var(--brown)">Rama NO<br><span style="font-size:0.65rem;color:var(--soft)">fare &le; 12</span></div>
-          <div style="padding:5px 10px;">
-            <strong>p(Tarjeta) = 0.30</strong>, p(Efectivo) = 0.70<br>
-            <span style="color:var(--accent2);font-size:0.68rem">✓ leido directamente: &ldquo;Efectivo (p=0.70)&rdquo;</span>
-          </div>
-          <div style="padding:5px 10px;text-align:center;font-family:'Inconsolata',monospace;font-size:0.68rem">1&minus;(0.30&sup2;+0.70&sup2;)</div>
-          <div style="padding:5px 10px;text-align:right;font-weight:700;color:var(--brown)">0.42 ✓</div>
-        </div>
-      </div>
-
-      <!-- La unica cuenta verificable al 100% -->
-      <div style="font-size:0.74rem;margin-bottom:8px;padding:7px 10px;background:var(--pale);border-left:3px solid var(--brown);border-radius:0 4px 4px 0">
-        <strong>Lo unico 100% verificable ahora:</strong> Rama NO<br>
-        p(Tarjeta)=0.30, p(Efectivo)=0.70 &rarr;
-        Gini = 1 &minus; (0.30&sup2; + 0.70&sup2;) = 1 &minus; (0.09 + 0.49) = <strong style="color:var(--brown)">0.42</strong>
-      </div>
-
-      <!-- Barras -->
+      <!-- Barras: longitud proporcional al Gini (0.50 = barra completa) -->
       <div style="margin:10px 0">
         <div class="bar-row">
           <div class="bar-label">Padre (antes)</div>
-          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--soft)" data-w="50%" id="bParent"></div></div>
-          <div class="bar-val" id="vParent">G<sub>p</sub></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--soft)" data-w="100%" id="bParent"></div></div>
+          <div class="bar-val" id="vParent">0.50</div>
         </div>
         <div class="bar-row">
-          <div class="bar-label">Rama SI (fare&gt;12)</div>
-          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--accent2)" data-w="40%" id="bYes"></div></div>
-          <div class="bar-val" id="vYes">G<sub>SI</sub> &times; w<sub>SI</sub></div>
+          <div class="bar-label">Rama SI (40 viajes)</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--accent2)" data-w="64%" id="bYes"></div></div>
+          <div class="bar-val" id="vYes">0.32</div>
         </div>
         <div class="bar-row">
-          <div class="bar-label">Rama NO (fare&le;12)</div>
-          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--brown)" data-w="42%" id="bNo"></div></div>
-          <div class="bar-val" id="vNo">0.42 &times; w<sub>NO</sub></div>
+          <div class="bar-label">Rama NO (60 viajes)</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--brown)" data-w="84%" id="bNo"></div></div>
+          <div class="bar-val" id="vNo">0.42</div>
         </div>
+        <div class="bar-row">
+          <div class="bar-label"><strong>Hijos ponderado</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--accent)" data-w="76%" id="bAfter"></div></div>
+          <div class="bar-val" id="vAfter"><strong>0.38</strong></div>
+        </div>
+        <p style="font-size:0.74rem;color:var(--soft);margin-top:4px">La distancia entre la barra gris (0.50) y la verde oscura (0.38) es la ganancia: 0.12.</p>
       </div>
+
+      <h3 style="margin-top:12px">CART compara todas las preguntas posibles</h3>
+      <table style="margin-top:6px">
+        <thead><tr><th>Pregunta candidata</th><th>Rama SI</th><th>Rama NO</th><th>Gini hijos</th><th>Ganancia</th></tr></thead>
+        <tbody>
+          <tr><td>fare_amount &gt; 12</td><td>40 viajes, 80% tarjeta</td><td>60 viajes, 70% efectivo</td><td>0.38</td><td style="color:var(--success);font-weight:700">0.12 &larr; gana</td></tr>
+          <tr><td>trip_distance &gt; 3.5</td><td>50 viajes, 60% tarjeta</td><td>50 viajes, 60% efectivo</td><td>0.48</td><td>0.02</td></tr>
+        </tbody>
+      </table>
 
       <div class="callout">
         <p style="font-family:'Inconsolata',monospace;font-size:0.8rem;margin-bottom:6px">
-          Ganancia = G<sub>padre</sub> &minus; (G<sub>SI</sub> &times; w<sub>SI</sub> + G<sub>NO</sub> &times; w<sub>NO</sub>)
+          Ganancia = Gini<sub>padre</sub> &minus; (w<sub>SI</sub> &times; Gini<sub>SI</sub> + w<sub>NO</sub> &times; Gini<sub>NO</sub>)
         </p>
-        <p style="font-size:0.76rem;margin:0;color:var(--mid)">
-          Donde w<sub>SI</sub> + w<sub>NO</sub> = 1 &nbsp;(fracciones del total de registros)<br>
-          <strong style="color:var(--brown)">G<sub>NO</sub> = 0.42</strong> viene del arbol real &mdash; los demas valores requieren correr el modelo.
+        <p style="font-size:0.8rem;margin:0;color:var(--ink)">
+          CART prueba <em>todas</em> las variables y <em>todos</em> los umbrales, y se queda con la pregunta de <strong>mayor ganancia</strong>. Luego repite el proceso dentro de cada rama. Aqui gana <code>fare_amount &gt; 12</code>: separa mucho mejor las tarjetas de los efectivos que <code>trip_distance &gt; 3.5</code>.
         </p>
-        <p style="font-size:0.76rem;margin-top:6px;margin-bottom:0;color:var(--mid)">CART prueba <em>todos</em> los posibles splits y elige el de mayor ganancia.</p>
       </div>
     </div>
 
     <div>
       <!-- ENTROPIA -->
-      <h3>Entropia — la biblioteca desordenada</h3>
-      <p style="font-size:0.84rem;margin-bottom:8px">Imagina una biblioteca. Entropia mide cuantas preguntas necesitas para encontrar un libro si los libros estan mezclados. Cuanto mas ordenada, menos preguntas necesitas.</p>
+      <h3>Entropia — el juego de las preguntas SI/NO</h3>
+      <p style="font-size:0.84rem;margin-bottom:8px">Alguien saca una bola de la caja y tu debes adivinar el color haciendo preguntas de SI/NO. La <strong>entropia</strong> es el numero promedio de preguntas que necesitas. Se mide en <strong>bits</strong>: 1 bit = 1 pregunta SI/NO.</p>
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0">
-        <!-- Biblioteca 1 -->
         <div style="border:var(--rule);padding:10px;text-align:center">
-          <div style="font-family:'Inconsolata',monospace;font-size:0.6rem;color:var(--soft);margin-bottom:6px">PERFECTA</div>
-          <div style="font-size:1.4rem;margin:4px 0">📚📚📚</div>
-          <div style="font-size:0.68rem;color:var(--mid)">Solo novelas.<br>Sabes exactamente<br>donde buscar.</div>
-          <div style="font-family:'Inconsolata',monospace;font-size:0.68rem;margin-top:7px;color:var(--success);font-weight:600">Entropia = 0</div>
+          <div style="font-family:'Inconsolata',monospace;font-size:0.6rem;color:var(--soft);margin-bottom:6px">TODAS ROJAS</div>
+          <div style="display:flex;justify-content:center;gap:3px;min-height:20px;align-items:center">
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span>
+          </div>
+          <div style="font-size:0.7rem;color:var(--mid);margin-top:5px">Ya sabes la respuesta.<br>0 preguntas.</div>
+          <div style="font-family:'Inconsolata',monospace;font-size:0.68rem;margin-top:6px;color:var(--success);font-weight:600">Entropia = 0 bits</div>
         </div>
-        <!-- Biblioteca 2 -->
         <div style="border:var(--rule);padding:10px;text-align:center">
-          <div style="font-family:'Inconsolata',monospace;font-size:0.6rem;color:var(--soft);margin-bottom:6px">PARCIAL</div>
-          <div style="font-size:1.4rem;margin:4px 0">📚📚📖</div>
-          <div style="font-size:0.68rem;color:var(--mid)">Mayoria novelas,<br>algunos manuales.<br>Algo de busqueda.</div>
-          <div style="font-family:'Inconsolata',monospace;font-size:0.68rem;margin-top:7px;color:var(--warn);font-weight:600">Entropia = 0.72</div>
+          <div style="font-family:'Inconsolata',monospace;font-size:0.6rem;color:var(--soft);margin-bottom:6px">50 / 50</div>
+          <div style="display:flex;justify-content:center;gap:3px;min-height:20px;align-items:center">
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1a3a6b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1a3a6b"></span>
+          </div>
+          <div style="font-size:0.7rem;color:var(--mid);margin-top:5px">"Es roja?"<br>1 pregunta.</div>
+          <div style="font-family:'Inconsolata',monospace;font-size:0.68rem;margin-top:6px;color:var(--danger);font-weight:600">Entropia = 1 bit</div>
         </div>
-        <!-- Biblioteca 3 -->
         <div style="border:var(--rule);padding:10px;text-align:center">
-          <div style="font-family:'Inconsolata',monospace;font-size:0.6rem;color:var(--soft);margin-bottom:6px">CAOS</div>
-          <div style="font-size:1.4rem;margin:4px 0">📚📖📚</div>
-          <div style="font-size:0.68rem;color:var(--mid)">50% novelas,<br>50% manuales.<br>No tienes idea.</div>
-          <div style="font-family:'Inconsolata',monospace;font-size:0.68rem;margin-top:7px;color:var(--danger);font-weight:600">Entropia = 1.0</div>
+          <div style="font-family:'Inconsolata',monospace;font-size:0.6rem;color:var(--soft);margin-bottom:6px">4 COLORES IGUALES</div>
+          <div style="display:flex;justify-content:center;gap:3px;min-height:20px;align-items:center">
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1a3a6b"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2e7d32"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c47c00"></span>
+          </div>
+          <div style="font-size:0.7rem;color:var(--mid);margin-top:5px">"Rojo o azul?" y luego<br>"Es rojo?" 2 preguntas.</div>
+          <div style="font-family:'Inconsolata',monospace;font-size:0.68rem;margin-top:6px;color:var(--danger);font-weight:600">Entropia = 2 bits</div>
         </div>
       </div>
+      <p style="font-size:0.78rem;color:var(--soft)">Por eso se usa log<sub>2</sub>: cada pregunta SI/NO divide las opciones a la mitad. Con 2 clases (tarjeta / efectivo) el maximo es 1 bit.</p>
 
-      <div class="explain-example" style="margin:8px 0;font-size:0.78rem">
-        Entropia = &minus;&sum; p<sub>k</sub> &middot; log<sub>2</sub>(p<sub>k</sub>)<br><br>
-        p = 1.0 &rarr; Entropia = &minus;(1&middot;log&sub2;1) = <strong>0.00</strong> &nbsp; (perfecta)<br>
-        p = 0.8 &rarr; Entropia = &minus;(0.8&middot;log&sub2;0.8 + 0.2&middot;log&sub2;0.2) = <strong>0.72</strong><br>
-        p = 0.5 &rarr; Entropia = &minus;(0.5&middot;log&sub2;0.5 + 0.5&middot;log&sub2;0.5) = <strong>1.00</strong> &nbsp; (caos)
+      <h3 style="margin-top:12px">El caso intermedio: la sorpresa</h3>
+      <p style="font-size:0.84rem;margin-bottom:6px">Caja con 80% rojas y 20% azules. Sacar una roja casi no sorprende; sacar una azul sorprende mucho. La sorpresa de un resultado es &minus;log<sub>2</sub>(p), y la <strong>entropia es la sorpresa promedio</strong>:</p>
+      <div class="explain-example" style="margin:6px 0;font-size:0.78rem;line-height:1.75">
+        Sorpresa roja = &minus;log<sub>2</sub>(0.8) = 0.32 bits &nbsp;<span style="color:var(--soft)">(esperado)</span><br>
+        Sorpresa azul = &minus;log<sub>2</sub>(0.2) = 2.32 bits &nbsp;<span style="color:var(--soft)">(raro)</span><br>
+        Promedio = 0.8 &times; 0.32 + 0.2 &times; 2.32 = 0.26 + 0.46 = <strong>0.72 bits</strong>
+      </div>
+
+      <h3 style="margin-top:12px">La formula, paso a paso</h3>
+      <div class="explain-example" style="margin:6px 0;font-size:0.8rem">
+        Entropia = &minus;[ p<sub>1</sub> &middot; log<sub>2</sub>(p<sub>1</sub>) + p<sub>2</sub> &middot; log<sub>2</sub>(p<sub>2</sub>) ]
+      </div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin:8px 0">
+        <table style="margin:0;width:auto">
+          <thead><tr><th>p</th><th>log<sub>2</sub>(p)</th></tr></thead>
+          <tbody>
+            <tr><td>0.5</td><td>&minus;1.000</td></tr>
+            <tr><td>0.8</td><td>&minus;0.322</td></tr>
+            <tr><td>0.2</td><td>&minus;2.322</td></tr>
+            <tr><td>0.7</td><td>&minus;0.515</td></tr>
+            <tr><td>0.3</td><td>&minus;1.737</td></tr>
+          </tbody>
+        </table>
+        <div class="explain-example" style="margin:0;font-size:0.76rem;line-height:1.8">
+          <strong>Padre (0.5 / 0.5)</strong><br>
+          &minus;[0.5&times;(&minus;1) + 0.5&times;(&minus;1)] = <strong>1.00</strong><br>
+          <strong style="color:var(--accent2)">Rama SI (0.8 / 0.2)</strong><br>
+          &minus;[0.8&times;(&minus;0.322) + 0.2&times;(&minus;2.322)]<br>= &minus;[&minus;0.258 &minus; 0.464] = <strong>0.72</strong><br>
+          <strong style="color:var(--brown)">Rama NO (0.7 / 0.3)</strong><br>
+          &minus;[0.7&times;(&minus;0.515) + 0.3&times;(&minus;1.737)]<br>= &minus;[&minus;0.360 &minus; 0.521] = <strong>0.88</strong>
+        </div>
+      </div>
+      <p style="font-size:0.78rem;color:var(--soft)">Los logaritmos de numeros menores que 1 son negativos; el signo menos de la formula deja la entropia positiva.</p>
+
+      <h3 style="margin-top:12px">Ganancia en bits — mismo ejemplo de 100 viajes</h3>
+      <table style="margin-top:6px">
+        <thead><tr><th>Nodo</th><th>Viajes</th><th>Mezcla</th><th>Entropia</th></tr></thead>
+        <tbody>
+          <tr><td>Padre</td><td>100</td><td>50 / 50</td><td>1.00</td></tr>
+          <tr><td>fare &gt; 12: SI</td><td>40</td><td>32 tarjeta / 8 efectivo (80% tarjeta)</td><td>0.72</td></tr>
+          <tr><td>fare &gt; 12: NO</td><td>60</td><td>18 tarjeta / 42 efectivo (70% efectivo)</td><td>0.88</td></tr>
+        </tbody>
+      </table>
+      <div class="explain-example" style="margin:6px 0;font-size:0.78rem;line-height:1.75">
+        Entropia despues = 0.40 &times; 0.72 + 0.60 &times; 0.88 = <strong>0.82 bits</strong><br>
+        Ganancia = 1.00 &minus; 0.82 = <strong style="color:var(--accent2)">0.18 bits</strong><br>
+        <span style="color:var(--soft)">Con trip_distance &gt; 3.5 (ramas 60/40): entropia despues 0.97, ganancia 0.03 bits.</span>
       </div>
 
       <div class="callout blue" style="margin-top:8px">
-        <p><strong>Entropia = incertidumbre sobre la respuesta.</strong> Si la biblioteca tiene solo novelas, no hay incertidumbre. Si tiene 50/50, necesitas el maximo de informacion para encontrar lo que buscas.</p>
+        <p><strong>Por eso se llama "ganancia de informacion".</strong> Antes de conocer la tarifa necesitabas 1 pregunta completa para adivinar el metodo de pago; despues, solo 0.82. La tarifa te "regalo" 0.18 bits de informacion. Gana la misma pregunta que con Gini.</p>
+      </div>
+
+      <h3 style="margin-top:12px">Como calcular log<sub>2</sub></h3>
+      <div class="code-block" style="margin-top:6px">
+<span class="cm-c"># Calculadora: log2(x) = ln(x) / ln(2)</span><br>
+<span class="cm-c"># Excel: =-(0.8*LOG(0.8;2)+0.2*LOG(0.2;2))</span><br><br>
+<span class="kw">import</span> math<br>
+<span class="kw">def</span> <span class="fn">entropia</span>(p):<br>
+&nbsp;&nbsp;<span class="kw">return</span> -(p*math.log2(p) + (<span class="nb">1</span>-p)*math.log2(<span class="nb">1</span>-p))<br><br>
+<span class="kw">print</span>(entropia(<span class="nb">0.5</span>))&nbsp;&nbsp;<span class="cm-c"># 1.0</span><br>
+<span class="kw">print</span>(entropia(<span class="nb">0.8</span>))&nbsp;&nbsp;<span class="cm-c"># 0.7219</span><br>
+<span class="kw">print</span>(entropia(<span class="nb">0.7</span>))&nbsp;&nbsp;<span class="cm-c"># 0.8813</span>
       </div>
 
       <!-- TABLA COMPARATIVA -->
@@ -439,8 +527,8 @@ ul.styled li::before{content:'—';position:absolute;left:0;color:#ccc;}
       <table style="margin-top:8px">
         <thead><tr><th>Aspecto</th><th>Gini</th><th>Entropia</th></tr></thead>
         <tbody>
-          <tr><td>Analogia</td><td>Caja de bolas mezcladas</td><td>Biblioteca desordenada</td></tr>
-          <tr><td>Formula</td><td>1 &minus; &sum;p&sup2;</td><td>&minus;&sum;p&middot;log&sub2;(p)</td></tr>
+          <tr><td>Que mide</td><td>Probabilidad de equivocarte al etiquetar al azar (error)</td><td>Preguntas SI/NO que faltan para saber la respuesta (incertidumbre)</td></tr>
+          <tr><td>Formula</td><td>1 &minus; &sum;p&sup2;</td><td>&minus;&sum;p&middot;log<sub>2</sub>(p)</td></tr>
           <tr><td>Rango</td><td>[0, 0.5]</td><td>[0, 1]</td></tr>
           <tr><td>Velocidad</td><td>Mas rapido</td><td>Mas lento (log)</td></tr>
           <tr><td>Default sklearn</td><td>Si (gini)</td><td>criterion="entropy"</td></tr>
@@ -487,9 +575,7 @@ ul.styled li::before{content:'—';position:absolute;left:0;color:#ccc;}
       <h3>Selecciona una profundidad</h3>
       <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap" id="depthBtns">
         <button class="depth-btn" data-d="1">1</button>
-        <button class="depth-btn" data-d="2">2</button>
         <button class="depth-btn active" data-d="3">3</button>
-        <button class="depth-btn" data-d="4">4</button>
         <button class="depth-btn" data-d="5">5</button>
         <button class="depth-btn" data-d="7">7</button>
         <button class="depth-btn" data-d="10">10</button>
@@ -513,18 +599,19 @@ ul.styled li::before{content:'—';position:absolute;left:0;color:#ccc;}
           <div class="bar-row" style="margin:5px 0">
             <div class="bar-label" style="width:110px">AUC Train</div>
             <div class="bar-bg"><div class="bar-fill" style="width:0%;background:var(--accent2)" id="dTrainBar"></div></div>
-            <div class="bar-val" id="dTrainVal">0.80</div>
+            <div class="bar-val" id="dTrainVal">0.58</div>
           </div>
           <div class="bar-row" style="margin:5px 0">
             <div class="bar-label" style="width:110px">AUC Test</div>
             <div class="bar-bg"><div class="bar-fill" style="width:0%" id="dTestBar"></div></div>
-            <div class="bar-val" id="dTestVal">0.79</div>
+            <div class="bar-val" id="dTestVal">0.58</div>
           </div>
         </div>
-        <div id="dComment" style="font-size:0.8rem;color:var(--mid);border-left:3px solid var(--accent2);padding:8px 12px;background:var(--accent4)">Balance adecuado entre complejidad y generalizacion.</div>
+        <p style="font-size:0.72rem;color:var(--soft);margin:-2px 0 8px">Barras en escala de 0.50 (azar, barra vacia) a 1.00 (perfecto, barra llena). Valores del modelo honesto NYC Taxi (sin data leakage), iguales a los de la diapositiva 10.</p>
+        <div id="dComment" style="font-size:0.8rem;color:var(--mid);border-left:3px solid var(--accent2);padding:8px 12px;background:var(--accent4)">Train y test iguales: no hay sobreajuste, pero aun queda margen.</div>
       </div>
       <div class="callout warn" style="margin-top:14px">
-        <p><strong>Regla practica:</strong> comienza con max_depth=3 o 4. Usa GridSearchCV con cv=3 para encontrar el valor optimo. Con NYC Taxi, max_depth=5 da el mejor balance AUC train/test.</p>
+        <p><strong>Regla practica:</strong> comienza con max_depth=3 o 4. Usa GridSearchCV con cv=3 para encontrar el valor optimo. Con NYC Taxi (modelo honesto), max_depth=5 da el mejor AUC en test (0.59); a partir de 7 la brecha train-test crece.</p>
       </div>
     </div>
     <div>
@@ -1292,25 +1379,29 @@ y_hat = reg.predict(X_test)<br>
   /* ─── SLIDE 3: ARBOL ────────────────────────────── */
   var treeInited = false;
   var activeNodeId = null;
-  var pathSteps = [];
 
+  /* Coordenadas pensadas para que ninguna caja se solape ni se salga del recuadro */
   var TREE = {
-    id:0, x:215, y:18, w:175, h:34, q:'fare_amount > 12.0?',
+    id:0, x:175, y:12, w:170, h:36, q:'fare_amount > 12.0?',
     yes:{
-      id:1, x:96, y:88, w:165, h:34, q:'trip_distance > 3.5?',
+      id:1, x:60, y:90, w:160, h:36, q:'trip_distance > 3.5?',
       yes:{
-        id:3, x:30, y:162, w:155, h:34, q:'7 <= hour < 22?',
-        yes:{ id:6, x:14, y:238, w:108, h:34, leaf:true, label:'Tarjeta', prob:'80%', col:'#daeaf7', tc:'#1a3a6b' },
-        no: { id:7, x:138, y:238, w:108, h:34, leaf:true, label:'Efectivo', prob:'55%', col:'#efebe9', tc:'#5d4037' }
+        id:3, x:10, y:166, w:150, h:36, q:'7 <= hour < 22?',
+        yes:{ id:6, x:0,   y:244, w:100, h:40, leaf:true, label:'Tarjeta',  prob:'80%', col:'#daeaf7', tc:'#1a3a6b' },
+        no: { id:7, x:112, y:244, w:100, h:40, leaf:true, label:'Efectivo', prob:'55%', col:'#efebe9', tc:'#5d4037' }
       },
-      no:{ id:4, x:182, y:162, w:108, h:34, leaf:true, label:'Efectivo', prob:'62%', col:'#efebe9', tc:'#5d4037' }
+      no:{ id:4, x:180, y:166, w:110, h:40, leaf:true, label:'Efectivo', prob:'62%', col:'#efebe9', tc:'#5d4037' }
     },
-    no:{
-      id:2, x:308, y:88, w:148, h:34, q:'passenger_count>1?',
-      yes:{ id:5, x:270, y:162, w:108, h:34, leaf:true, label:'Efectivo', prob:'68%', col:'#efebe9', tc:'#5d4037' },
-      no: { id:8, x:390, y:162, w:108, h:34, leaf:true, label:'Efectivo', prob:'72%', col:'#efebe9', tc:'#5d4037' }
-    }
+    no:{ id:2, x:330, y:90, w:120, h:40, leaf:true, label:'Efectivo', prob:'70%', col:'#efebe9', tc:'#5d4037' }
   };
+
+  /* Devuelve la lista de pasos desde la raiz hasta el nodo con ese id */
+  function findPath(node, id, acc) {
+    if (!node) return null;
+    if (node.id === id) return acc.concat([{ node: node }]);
+    return findPath(node.yes, id, acc.concat([{ node: node, ans: 'SI' }])) ||
+           findPath(node.no,  id, acc.concat([{ node: node, ans: 'NO' }]));
+  }
 
   function initTree() {
     if (treeInited) return;
@@ -1318,91 +1409,98 @@ y_hat = reg.predict(X_test)<br>
     renderTree();
   }
 
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
   function renderTree() {
     var svg = document.getElementById('treeSVG');
     if (!svg) return;
     svg.innerHTML = '';
+    var path = activeNodeId === null ? [] : findPath(TREE, activeNodeId, []);
+    var onPath = {};
+    path.forEach(function(s){ onPath[s.node.id] = true; });
+
     function edge(parent, child, lbl, lc) {
-      var x1=parent.x+parent.w/2, y1=parent.y+parent.h;
-      var x2=child.x+child.w/2,   y2=child.y;
-      var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
-      ln.setAttribute('x1',x1);ln.setAttribute('y1',y1);
-      ln.setAttribute('x2',x2);ln.setAttribute('y2',y2);
-      ln.setAttribute('stroke','#ccc');ln.setAttribute('stroke-width','1.5');
-      svg.appendChild(ln);
-      var lt=document.createElementNS('http://www.w3.org/2000/svg','text');
-      lt.setAttribute('x',(x1+x2)/2+(x2<x1?-8:6));
-      lt.setAttribute('y',(y1+y2)/2);
-      lt.setAttribute('font-family','Inconsolata,monospace');
-      lt.setAttribute('font-size','10');lt.setAttribute('fill',lc);lt.setAttribute('font-weight','600');
-      lt.textContent=lbl;svg.appendChild(lt);
+      var hot = onPath[parent.id] && onPath[child.id];
+      var x1 = parent.x + parent.w/2, y1 = parent.y + parent.h;
+      var x2 = child.x + child.w/2,   y2 = child.y;
+      svg.appendChild(svgEl('line', { x1:x1, y1:y1, x2:x2, y2:y2,
+        stroke: hot ? '#2e7d32' : '#ccc', 'stroke-width': hot ? '3' : '1.5' }));
+      var lt = svgEl('text', { x:(x1+x2)/2 + (x2 < x1 ? -16 : 6), y:(y1+y2)/2 + 3,
+        'font-family':'Inconsolata,monospace', 'font-size':'11', fill:lc, 'font-weight':'700' });
+      lt.textContent = lbl; svg.appendChild(lt);
     }
-    function drawNode(node) {
+
+    var nodes = [];
+    function drawEdges(node) {
       if (!node) return;
-      if (node.yes) { edge(node, node.yes, 'SI', '#1e3d1e'); drawNode(node.yes); }
-      if (node.no)  { edge(node, node.no,  'NO', '#b01c2e'); drawNode(node.no); }
-      var isAct = (activeNodeId === node.id);
-      var g=document.createElementNS('http://www.w3.org/2000/svg','g');
-      g.style.cursor='pointer';
-      var rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
-      rect.setAttribute('x',node.x);rect.setAttribute('y',node.y);
-      rect.setAttribute('width',node.w);rect.setAttribute('height',node.h);rect.setAttribute('rx','3');
-      if (node.leaf) {
-        rect.setAttribute('fill',isAct?'#a5d6a7':node.col);
-        rect.setAttribute('stroke',isAct?'#2e7d32':'#bbb');
-        rect.setAttribute('stroke-width',isAct?'2':'1');
-      } else {
-        rect.setAttribute('fill',isAct?'#a5d6a7':'#ffffff');
-        rect.setAttribute('stroke',isAct?'#2e7d32':'#aaa');
-        rect.setAttribute('stroke-width',isAct?'2':'1');
-      }
-      g.appendChild(rect);
-      if (node.leaf) {
-        var t1=document.createElementNS('http://www.w3.org/2000/svg','text');
-        t1.setAttribute('x',node.x+node.w/2);t1.setAttribute('y',node.y+node.h/2-4);
-        t1.setAttribute('text-anchor','middle');t1.setAttribute('font-family','Zilla Slab,serif');
-        t1.setAttribute('font-size','12');t1.setAttribute('fill',node.tc);t1.setAttribute('font-weight','600');
-        t1.textContent=node.label;g.appendChild(t1);
-        var t2=document.createElementNS('http://www.w3.org/2000/svg','text');
-        t2.setAttribute('x',node.x+node.w/2);t2.setAttribute('y',node.y+node.h/2+10);
-        t2.setAttribute('text-anchor','middle');t2.setAttribute('font-family','Inconsolata,monospace');
-        t2.setAttribute('font-size','9');t2.setAttribute('fill','#888');
-        t2.textContent='p='+node.prob;g.appendChild(t2);
-      } else {
-        var tq=document.createElementNS('http://www.w3.org/2000/svg','text');
-        tq.setAttribute('x',node.x+node.w/2);tq.setAttribute('y',node.y+node.h/2+4);
-        tq.setAttribute('text-anchor','middle');tq.setAttribute('font-family','Inconsolata,monospace');
-        tq.setAttribute('font-size','9');tq.setAttribute('fill','#111');
-        tq.textContent=node.q;g.appendChild(tq);
-      }
-      (function(n){ g.addEventListener('click',function(){ onNodeClick(n); }); })(node);
-      svg.appendChild(g);
+      nodes.push(node);
+      if (node.yes) { edge(node, node.yes, 'SI', '#1e3d1e'); drawEdges(node.yes); }
+      if (node.no)  { edge(node, node.no,  'NO', '#b01c2e'); drawEdges(node.no); }
     }
-    drawNode(TREE);
+    drawEdges(TREE);
+
+    /* Las cajas se dibujan despues de las lineas para que queden encima */
+    nodes.forEach(function(node) {
+      var isAct = !!onPath[node.id];
+      var g = svgEl('g', {}); g.style.cursor = 'pointer';
+      g.appendChild(svgEl('rect', { x:node.x, y:node.y, width:node.w, height:node.h, rx:'3',
+        fill: isAct ? '#a5d6a7' : (node.leaf ? node.col : '#ffffff'),
+        stroke: isAct ? '#2e7d32' : (node.leaf ? '#bbb' : '#aaa'),
+        'stroke-width': isAct ? '2' : '1' }));
+      if (node.leaf) {
+        var t1 = svgEl('text', { x:node.x+node.w/2, y:node.y+node.h/2-3, 'text-anchor':'middle',
+          'font-family':'Zilla Slab,serif', 'font-size':'13', fill:node.tc, 'font-weight':'600' });
+        t1.textContent = node.label; g.appendChild(t1);
+        var t2 = svgEl('text', { x:node.x+node.w/2, y:node.y+node.h/2+12, 'text-anchor':'middle',
+          'font-family':'Inconsolata,monospace', 'font-size':'10', fill:'#666' });
+        t2.textContent = 'p=' + node.prob; g.appendChild(t2);
+      } else {
+        var tq = svgEl('text', { x:node.x+node.w/2, y:node.y+node.h/2+4, 'text-anchor':'middle',
+          'font-family':'Inconsolata,monospace', 'font-size':'11', fill:'#111' });
+        tq.textContent = node.q; g.appendChild(tq);
+      }
+      g.addEventListener('click', function(){ onNodeClick(node); });
+      svg.appendChild(g);
+    });
   }
 
   function onNodeClick(node) {
     activeNodeId = node.id;
     renderTree();
+    var path = findPath(TREE, node.id, []);
     var logEl = document.getElementById('treePathLog');
     var predBox = document.getElementById('treePredBox');
+    var html = path.map(function(s, i) {
+      var pad = 'padding-left:' + (i*14) + 'px;margin:2px 0';
+      if (s.ans) {
+        var c = s.ans === 'SI' ? '#1e3d1e' : '#b01c2e';
+        return '<div style="' + pad + '">' + (i+1) + '. ' + s.node.q +
+               ' &rarr; <strong style="color:' + c + '">' + s.ans + '</strong></div>';
+      }
+      if (s.node.leaf) {
+        return '<div style="' + pad + '"><strong>&rArr; HOJA: ' + s.node.label + ' (p=' + s.node.prob + ')</strong></div>';
+      }
+      return '<div style="' + pad + '">' + (i+1) + '. ' + s.node.q + ' <span style="color:var(--soft)">(?)</span></div>';
+    }).join('');
+    if (!node.leaf) {
+      html += '<div style="color:var(--soft);margin-top:8px;font-size:0.76rem">Responde la pregunta: haz clic en el hijo de la izquierda (SI) o de la derecha (NO).</div>';
+    }
+    if (logEl) logEl.innerHTML = html;
+
     if (node.leaf) {
-      pathSteps.push('HOJA: ' + node.label + ' (prob. ' + node.prob + ')');
-      if (logEl) logEl.innerHTML = pathSteps.map(function(s,i){
-        return '<div style="padding-left:'+(i*10)+'px">'+s+'</div>';
-      }).join('');
       if (predBox) predBox.style.display = 'block';
-      var pt=document.getElementById('treePredText');
-      var pd=document.getElementById('treePredDetail');
-      if (pt){pt.textContent=node.label==='Tarjeta'?'Pago con TARJETA':'Pago en EFECTIVO';pt.style.color=node.label==='Tarjeta'?'#1a3a6b':'#5d4037';}
-      if (pd) pd.textContent='El '+node.prob+' de viajes con este perfil eligen este metodo de pago.';
-      pathSteps=[];
-    } else {
-      pathSteps.push(node.q);
-      if (predBox) predBox.style.display='none';
-      if (logEl) logEl.innerHTML=pathSteps.map(function(s,i){
-        return '<div style="padding-left:'+(i*10)+'px">'+s+'</div>';
-      }).join('')+'<div style="color:var(--soft);margin-top:8px;font-size:0.76rem">Selecciona SI (izq.) o NO (der.) para continuar...</div>';
+      var card = node.label === 'Tarjeta';
+      var pt = document.getElementById('treePredText');
+      var pd = document.getElementById('treePredDetail');
+      if (pt) { pt.textContent = card ? 'Pago con TARJETA' : 'Pago en EFECTIVO'; pt.style.color = card ? '#1a3a6b' : '#5d4037'; }
+      if (pd) pd.textContent = 'El ' + node.prob + ' de los viajes de entrenamiento que llegaron a esta hoja pagaron ' +
+                               (card ? 'con tarjeta' : 'en efectivo') + '.';
+    } else if (predBox) {
+      predBox.style.display = 'none';
     }
   }
 
@@ -1412,7 +1510,7 @@ y_hat = reg.predict(X_test)<br>
     if (criteriaInited) return;
     criteriaInited = true;
     setTimeout(function() {
-      ['bParent','bYes','bNo'].forEach(function(id){
+      ['bParent','bYes','bNo','bAfter'].forEach(function(id){
         var el=document.getElementById(id);
         if(el) el.style.width=el.getAttribute('data-w');
       });
@@ -1463,14 +1561,13 @@ y_hat = reg.predict(X_test)<br>
   /* ─── SLIDE 5: PROFUNDIDAD ──────────────────────── */
   var depthInited=false;
   var DEPTH_DATA={
-    1: {nodes:3,   train:0.72,test:0.71,state:'Underfitting',sc:'var(--warn)',   comment:'Un solo nivel — captura muy poco patron del dataset.'},
-    2: {nodes:7,   train:0.76,test:0.75,state:'Conservador', sc:'var(--mid)',    comment:'Arbol sencillo. Util como baseline rapido e interpretable.'},
-    3: {nodes:15,  train:0.80,test:0.79,state:'Conservador', sc:'var(--accent2)',comment:'Balance conservador. Prioriza interpretabilidad.'},
-    4: {nodes:31,  train:0.83,test:0.82,state:'Buen balance',sc:'var(--accent2)',comment:'Buen balance. Arbol manejable con reglas claras.'},
-    5: {nodes:63,  train:0.85,test:0.84,state:'Optimo',      sc:'var(--success)',comment:'Mejor AUC test. Maxima precision sin overfitting evidente.'},
-    7: {nodes:127, train:0.90,test:0.83,state:'Leve overfit',sc:'var(--warn)',   comment:'Train sube pero test se estanca. Comienza el overfitting.'},
-    10:{nodes:511, train:0.97,test:0.80,state:'Overfitting', sc:'var(--danger)', comment:'Memorizacion pura del set de entrenamiento.'}
+    1: {nodes:3,   train:0.55,test:0.55,state:'Underfitting',sc:'var(--warn)',   comment:'Una sola pregunta: el arbol es demasiado simple. Train y test igual de bajos.'},
+    3: {nodes:15,  train:0.58,test:0.58,state:'Conservador', sc:'var(--accent2)',comment:'Train y test iguales: no hay sobreajuste, pero aun queda margen.'},
+    5: {nodes:63,  train:0.60,test:0.59,state:'Optimo',      sc:'var(--success)',comment:'Mejor AUC en test. La brecha train-test es minima (0.01).'},
+    7: {nodes:127, train:0.64,test:0.58,state:'Leve overfit',sc:'var(--warn)',   comment:'Train sube a 0.64 pero test baja a 0.58: empieza a memorizar.'},
+    10:{nodes:511, train:0.75,test:0.55,state:'Overfitting', sc:'var(--danger)', comment:'Brecha de 0.20: memoriza el entrenamiento y en datos nuevos vuelve al nivel de max_depth=1.'}
   };
+
   function initDepth(){
     if(depthInited) return; depthInited=true;
     updateDepth(3);
@@ -1496,8 +1593,9 @@ y_hat = reg.predict(X_test)<br>
     if(dS){dS.textContent=data.state;dS.style.color=data.sc;}
     if(dTrV) dTrV.textContent=data.train.toFixed(2);
     if(dTeV){dTeV.textContent=data.test.toFixed(2);dTeV.style.color=data.sc;}
-    if(dTrB){dTrB.style.width='0%';setTimeout(function(){dTrB.style.width=(data.train*100).toFixed(0)+'%';},60);}
-    if(dTeB){dTeB.style.width='0%';dTeB.style.background=data.sc;setTimeout(function(){dTeB.style.width=(data.test*100).toFixed(0)+'%';},60);}
+    function sc(v){return Math.max(0,(v-0.5)/0.5*100).toFixed(0)+'%';}
+    if(dTrB){dTrB.style.width='0%';setTimeout(function(){dTrB.style.width=sc(data.train);},60);}
+    if(dTeB){dTeB.style.width='0%';dTeB.style.background=data.sc;setTimeout(function(){dTeB.style.width=sc(data.test);},60);}
     if(dC){dC.textContent=data.comment;dC.style.background=d>=7?'var(--warn2)':(d<=1?'var(--warn2)':'var(--accent4)');dC.style.borderColor=d>=7?'var(--warn)':(d<=1?'var(--warn)':'var(--accent2)');}
   }
 
